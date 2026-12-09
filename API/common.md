@@ -882,7 +882,6 @@ const importer = multicubeTab.storageImporter().setFilePath('sales.csv');
 const updater = multicubeTab
 	.cubeCellUpdater('Скидка')
 	.setFormula('0')
-	.setConditionFormula('Скидка < 0')
 	.load(false);
 
 const batch = om.common.storageBatch();
@@ -891,12 +890,15 @@ batch.add(importer).add(updater);
 
 batch.flush();
 
-console.log(importer.getReportFilePath());
-console.log(updater.getCount());
+const report = importer.getReportFilePath();
+
+console.log('\nImport report:\n' + om.filesystems.local().read(report));
+console.log('\nUpdated via formula: ' + updater.getCount());
 ```
 
 &nbsp;
 
+<a name="stop-on-error"></a>
 ```js
 setStopOnError(stopOnError: boolean): this;
 ```
@@ -930,7 +932,7 @@ flush(): StorageBatchItem[];
 ```
 Выполняет все накопленные операции одним запросом к хранилищу, очищает пакет и возвращает массив выполненных операций в порядке добавления. После выполнения результаты доступны в самих операциях (например, [`Importer.getReportFilePath()`](./exportImport.md#importer), [`CubeCellUpdater.getCount()`](./cubeCell.md#cube-cell-updater)). Для пустого пакета запрос не отправляется и возвращается пустой массив.
 
-Если хотя бы одна операция завершилась ошибкой, бросает исключение с номерами и текстом ошибок операций. Результаты успешно выполненных операций при этом всё равно применяются.
+Если хотя бы одна операция завершилась ошибкой, бросает исключение с номерами и текстом ошибок операций (нумерация начинается с `0`). Результаты успешно выполненных операций при этом всё равно применяются.
 
 &nbsp;
 
@@ -949,7 +951,9 @@ interface StorageBatchItem {
 ```js
 getError(): string | null;
 ```
-Возвращает текст ошибки выполнения операции или `null`, если операция выполнена успешно.
+Возвращает текст ошибки выполнения операции. Ошибку следует получать после вызова `StorageBatch.flush()`. Возвращает `null`, если операция выполнена успешно. Если выполнение метода `flush()` было прервано (см. описание опции [`stopOnError`](#stop-on-error)) и операция не выполнилась, возвращает соответствующую ошибку пропуска.
+
+До вызова `flush()` результат неопределен. Метод `getError()` возвращает `null`.
 
 &nbsp;
 
