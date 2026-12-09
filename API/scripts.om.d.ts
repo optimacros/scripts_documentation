@@ -435,9 +435,13 @@ export interface Importer {
 }
 
 export interface StorageBatchItem {
+	getError(): string | null;
 }
 
 export interface StorageBatch {
+	setStopOnError(stopOnError: boolean): this;
+	setThrowOnError(throwOnError: boolean): this;
+
 	add(item: StorageBatchItem): this;
 	count(): number;
 	flush(): StorageBatchItem[];

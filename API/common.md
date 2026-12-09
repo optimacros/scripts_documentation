@@ -76,7 +76,7 @@ copyData(): CopyData;
 ```js
 storageBatch(): StorageBatch;
 ```
-Возвращает ссылку на новый интерфейс [`StorageBatch`](#storage-batch).
+Возвращает ссылку на интерфейс [`StorageBatch`](#storage-batch).
 
 &nbsp;
 
@@ -863,6 +863,9 @@ copy(): this;
 ### Интерфейс StorageBatch<a name="storage-batch"></a>
 ```ts
 interface StorageBatch {
+	setStopOnError(stopOnError: boolean): this;
+	setThrowOnError(throwOnError: boolean): this;
+
 	add(item: StorageBatchItem): this;
 	count(): number;
 	flush(): StorageBatchItem[];
@@ -895,6 +898,20 @@ console.log(updater.getCount());
 &nbsp;
 
 ```js
+setStopOnError(stopOnError: boolean): this;
+```
+Устанавливает режим прерывания выполнения операций при возникновении ошибки. Если операция в пакете завершится ошибкой, то все последующие операции *не будут* выполнены и вернут ошибку с текстом `Storage batch step not executed: batch stopped on previous step error`. По умолчанию (значение `false`) выполняются все операции в пакете, даже если какие-то завершились ошибкой. Успешные операции применяются вне зависимости от того, находятся они до или после ошибочной операции. Возвращает `this`.
+
+&nbsp;
+
+```js
+setThrowOnError(throwOnError: boolean): this;
+```
+Устанавливает режим, при котором метод `flush()` *не выбрасывает* исключение при наличии ошибочных операций. Проверить ошибку операции можно с помощью метода [`StorageBatchItem.getError()`](#storage-batch-item). По умолчанию установлено значение `true`: метод выбрасывает исключение. Возвращает `this`.
+
+&nbsp;
+
+```js
 add(item: StorageBatchItem): this;
 ```
 Добавляет в пакет операцию [`StorageBatchItem`](#storage-batch-item). Если `item` не поддерживается пакетной отправкой, бросает исключение. Возвращает `this`.
@@ -913,18 +930,26 @@ flush(): StorageBatchItem[];
 ```
 Выполняет все накопленные операции одним запросом к хранилищу, очищает пакет и возвращает массив выполненных операций в порядке добавления. После выполнения результаты доступны в самих операциях (например, [`Importer.getReportFilePath()`](./exportImport.md#importer), [`CubeCellUpdater.getCount()`](./cubeCell.md#cube-cell-updater)). Для пустого пакета запрос не отправляется и возвращается пустой массив.
 
-Если хотя бы одна операция завершилась ошибкой, бросает исключение с номерами и текстами ошибок операций. Результаты успешно выполненных операций при этом всё равно применяются.
+Если хотя бы одна операция завершилась ошибкой, бросает исключение с номерами и текстом ошибок операций. Результаты успешно выполненных операций при этом всё равно применяются.
 
 &nbsp;
 
 ### Интерфейс StorageBatchItem<a name="storage-batch-item"></a>
 ```ts
 interface StorageBatchItem {
+	getError(): string | null;
 }
 ```
 Интерфейс операции, которую можно добавить в пакет [`StorageBatch`](#storage-batch). Его реализуют:
 - [`StorageImporter`](./exportImport.md#storage-importer);
 - [`CubeCellUpdater`](./cubeCell.md#cube-cell-updater).
+
+&nbsp;
+
+```js
+getError(): string | null;
+```
+Возвращает текст ошибки выполнения операции или `null`, если операция выполнена успешно.
 
 &nbsp;
 
