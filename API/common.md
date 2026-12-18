@@ -10,6 +10,7 @@ interface Common {
 	resultInfo(): ResultInfo;
 	entitiesInfo(): EntitiesInfo;
 	copyData(): CopyData;
+	storageBatch(): StorageBatch;
 	apiServiceRequestInfo(): ApiService.RequestInfo | null;
 	enterpriseContractManager(): EnterpriseContractManager;
 	metricsManager(): MetricsManager;
@@ -69,6 +70,13 @@ entitiesInfo(): EntitiesInfo;
 copyData(): CopyData;
 ```
 Возвращает ссылку на интерфейс [`CopyData`](#copy-data).
+
+&nbsp;
+
+```js
+storageBatch(): StorageBatch;
+```
+Возвращает ссылку на интерфейс [`StorageBatch`](#storage-batch).
 
 &nbsp;
 
@@ -849,6 +857,103 @@ setMulticubeByNames(names: string[]): this;
 copy(): this;
 ```
 Выполняет копирование.
+
+&nbsp;
+
+### Интерфейс StorageBatch<a name="storage-batch"></a>
+```ts
+interface StorageBatch {
+	setStopOnError(stopOnError: boolean): this;
+	setThrowOnError(throwOnError: boolean): this;
+
+	add(item: StorageBatchItem): this;
+	count(): number;
+	flush(): StorageBatchItem[];
+}
+```
+Интерфейс пакетной отправки запросов в хранилище модели. Позволяет накопить несколько операций и выполнить их одним запросом к хранилищу. Операции выполняются в порядке добавления.
+
+Пример:
+```js
+const multicubeTab = om.multicubes.multicubesTab().open('Продажи');
+
+const importer = multicubeTab.storageImporter().setFilePath('sales.csv');
+
+const updater = multicubeTab
+	.cubeCellUpdater('Скидка')
+	.setFormula('0')
+	.load(false);
+
+const batch = om.common.storageBatch();
+
+batch.add(importer).add(updater);
+
+batch.flush();
+
+const report = importer.getReportFilePath();
+
+console.log('\nImport report:\n' + om.filesystems.local().read(report));
+console.log('\nUpdated via formula: ' + updater.getCount());
+```
+
+&nbsp;
+
+<a name="stop-on-error"></a>
+```js
+setStopOnError(stopOnError: boolean): this;
+```
+Устанавливает режим прерывания выполнения операций при возникновении ошибки. Если операция в пакете завершится ошибкой, то все последующие операции **не будут** выполнены и вернут ошибку с текстом `Storage batch step not executed: batch stopped on previous step error`. По умолчанию (значение `false`) выполняются все операции в пакете, даже если какие-то завершились ошибкой. Успешные операции применяются вне зависимости от того, находятся они до или после ошибочной операции. Возвращает `this`.
+
+&nbsp;
+
+```js
+setThrowOnError(throwOnError: boolean): this;
+```
+Устанавливает режим, при котором метод `flush()` **не выбрасывает** исключение при наличии ошибочных операций. Проверить ошибку операции можно с помощью метода [`StorageBatchItem.getError()`](#storage-batch-item). По умолчанию установлено значение `true`: метод выбрасывает исключение. Возвращает `this`.
+
+&nbsp;
+
+```js
+add(item: StorageBatchItem): this;
+```
+Добавляет в пакет операцию [`StorageBatchItem`](#storage-batch-item). Если `item` не поддерживается пакетной отправкой, бросает исключение. Возвращает `this`.
+
+&nbsp;
+
+```js
+count(): number;
+```
+Возвращает количество операций в пакете.
+
+&nbsp;
+
+```js
+flush(): StorageBatchItem[];
+```
+Выполняет все накопленные операции одним запросом к хранилищу, очищает пакет и возвращает массив выполненных операций в порядке добавления. После выполнения результаты доступны в самих операциях (например, [`Importer.getReportFilePath()`](./exportImport.md#importer), [`CubeCellUpdater.getCount()`](./cubeCell.md#cube-cell-updater)). Для пустого пакета запрос не отправляется и возвращается пустой массив.
+
+Если хотя бы одна операция завершилась ошибкой, бросает исключение с номерами и текстом ошибок операций (нумерация начинается с `0`). Результаты успешно выполненных операций при этом всё равно применяются.
+
+&nbsp;
+
+### Интерфейс StorageBatchItem<a name="storage-batch-item"></a>
+```ts
+interface StorageBatchItem {
+	getError(): string | null;
+}
+```
+Интерфейс операции, которую можно добавить в пакет [`StorageBatch`](#storage-batch). Его реализуют:
+- [`StorageImporter`](./exportImport.md#storage-importer);
+- [`CubeCellUpdater`](./cubeCell.md#cube-cell-updater).
+
+&nbsp;
+
+```js
+getError(): string | null;
+```
+Возвращает текст ошибки выполнения операции. Ошибку следует получать после вызова `StorageBatch.flush()`. Возвращает `null`, если операция выполнена успешно. Если выполнение метода `flush()` было прервано (см. описание опции [`stopOnError`](#stop-on-error)) и операция не выполнилась, возвращает соответствующую ошибку пропуска.
+
+До вызова `flush()` результат неопределен. Метод `getError()` возвращает `null`.
 
 &nbsp;
 
