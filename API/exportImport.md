@@ -218,27 +218,29 @@ setBooleanCubeIdentifier(booleanCubeIdentifier: number): this;
 ```js
 setCustomColumns(params: CustomColumnExportParams): this;
 ```
-Позволяет гибко настроить список выгружаемых колонок. На вход принимает аргумент `params` типа [`CustomColumnExportParams`](#custom-column-export-params). В файл выгружаются только колонки, переданные в поле `CustomColumnExportParams.columns`. Количество строк и набор элементов измерений соответсвуют заданному представлению мультикуба. В интерфейсе Optimacros аналогично вкладке `Данные` -> `Экспорт Представления` -> `Пользовательские колонки`. 
+Позволяет гибко настроить экпортируемые колонки. На вход принимает параметры пользовательких колонок  [`CustomColumnExportParams`](#custom-column-export-params). В файл выгружаются только колонки, переданные в поле `CustomColumnExportParams.columns`. Количество строк и набор элементов измерений соответсвуют заданному представлению мультикуба и заданной фильтрации. В интерфейсе Optimacros аналогично вкладке `Данные` -> `Экспорт Представления` -> `Пользовательские колонки`. 
 
 &nbsp;
 
 ### Тип CustomColumnExportParams<a name="custom-column-export-params"></a>
 ```js
 type CustomColumnExportParams = {
-    mainCube?: string | number;
-    columns: Array<{
+    columns: {
         name: string;
         formula: string;
-    }>;
+    }[];
+	mainCube?: string | number;
 }
 ```
-Тип описывает настройки пользовательских колонок, выгружаемых в `CSV` файл с помощью интерфейса быстрого экпорта [`StorageExporter`](#storage-exporter). Настройки передаются в метод [`StorageExporter.setCustomColumns()`](#set-custom-columns).
+Тип описывает параметры пользовательских колонок, экспортируемых в `CSV` с помощью интерфейса быстрого экпорта [`StorageExporter`](#storage-exporter). Параметры передаются в метод [`StorageExporter.setCustomColumns()`](#set-custom-columns).
 
 В поле `columns` определяется список колонок в виде массива объектов `{ name: string; formula: string }`, где `name` - наименование колонки, `formula` - формула Optimacros, по которой расчитывается значение (должна быть обернута в функцию `TEXT()`, если результирующее значение не текстового формата).
 
 Поле `mainCube` - наименование или [`longId`](./common.md#long-id) куба, в контексте которого будут работать формулы колонок. Если поле не задано, формулы расчитываются в контексте первого куба.
 
-Пример выгрузки пользовательских колонок для представления мультикуба:
+Ниже описан пример экспорта пользовательских колонок.
+
+Представление мультикуба
 
 ![Представление мультикуба](./pic/exportViewWithCustomColumns.png)
 
@@ -264,7 +266,7 @@ const params = {
 
 exporter.setCustomColumns(params).export();
 ```
-В итоге в файл выгружаются три колонки:
+В итоге в файл выгружаются три колонки.
 
 ![Результат экпорта](./pic/exportCustomColumnResult.png)
 

@@ -245,11 +245,11 @@ export interface CubeInfo extends EntityInfo {
 }
 
 export type CustomColumnExportParams = {
-    mainCube?: string | number;
-    columns: Array<{
+    columns: {
         name: string;
         formula: string;
-    }>;
+    }[];
+	mainCube?: string | number;
 }
 
 export interface StorageExporter extends Exporter {
