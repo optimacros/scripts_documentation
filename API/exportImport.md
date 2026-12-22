@@ -225,10 +225,10 @@ setCustomColumns(params: CustomColumnExportParams): this;
 ### Тип CustomColumnExportParams<a name="custom-column-export-params"></a>
 ```js
 type CustomColumnExportParams = {
-    columns: {
-        name: string;
-        formula: string;
-    }[];
+	columns: {
+		name: string;
+		formula: string;
+	}[];
 	mainCube?: string | number;
 }
 ```
