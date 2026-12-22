@@ -226,8 +226,8 @@ setCustomColumns(params: CustomColumnExportParams): this;
 ```js
 type CustomColumnExportParams = {
 	columns: {
-	  name: string;
-	  formula: string;
+	    name: string;
+	    formula: string;
 	}[];
 	mainCube?: string | number;
 }
@@ -249,16 +249,16 @@ type CustomColumnExportParams = {
 const params = {
 	columns: [
 		{
-		  name: 'Месяц',
-		  formula: `TEXT(ITEM('Months'))`,
+		    name: 'Месяц',
+		    formula: `TEXT(ITEM('Months'))`,
 		},
 		{
-		  name: 'Количество',
-		  formula: `TEXT('Количество')`,
+		    name: 'Количество',
+		    formula: `TEXT('Количество')`,
 		},
 		{
-		  name: 'Год',
-		  formula: `"2021"`,
+		    name: 'Год',
+		    formula: `"2021"`,
 		},
 	],
 	mainCube: 'Количество'
