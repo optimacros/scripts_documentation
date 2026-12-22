@@ -162,6 +162,7 @@ interface StorageExporter extends Exporter {
 	setFilterFormula(filterFormula: string): this;
 	setDateFormat(dateFormat: string): this;
 	setBooleanCubeIdentifier(booleanCubeIdentifier: number): this;
+	setCustomColumns(params: CustomColumnExportParams): this;
 }
 ```
 Интерфейс быстрого экспорта. Доступен только в мультикубах. Интерфейс наследуется от [`Exporter`](#exporter). В отличие от базового, формат выгрузки фиксирован и отличается от представления таблицы: в столбцах находятся измерения и кубы. Кроме того, вместо псевдонимов экспортируются только их имена. Все функции, кроме [`export()`](#exporter.export), возвращают `this`.
@@ -210,6 +211,62 @@ setDateFormat(dateFormat: string): this;
 setBooleanCubeIdentifier(booleanCubeIdentifier: number): this;
 ```
 Устанавливает идентификатор булева куба, который будет использоваться в качестве логического фильтра.
+
+&nbsp;
+
+<a name="set-custom-columns"></a>
+```js
+setCustomColumns(params: CustomColumnExportParams): this;
+```
+Позволяет гибко настроить список выгружаемых колонок. На вход принимает аргумент `params` типа [`CustomColumnExportParams`](#custom-column-export-params). В файл выгружаются только колонки, переданные в поле `CustomColumnExportParams.columns`. Количество строк и набор элементов измерений соответсвуют заданному представлению мультикуба. В интерфейсе Optimacros аналогично вкладке `Данные` -> `Экспорт Представления` -> `Пользовательские колонки`. 
+
+&nbsp;
+
+### Тип CustomColumnExportParams<a name="custom-column-export-params"></a>
+```js
+type CustomColumnExportParams = {
+    mainCube?: string | number;
+    columns: Array<{
+        name: string;
+        formula: string;
+    }>;
+}
+```
+Тип описывает настройки пользовательских колонок, выгружаемых в `CSV` файл с помощью интерфейса быстрого экпорта [`StorageExporter`](#storage-exporter). Настройки передаются в метод [`StorageExporter.setCustomColumns()`](#set-custom-columns).
+
+В поле `columns` определяется список колонок в виде массива объектов `{ name: string; formula: string }`, где `name` - наименование колонки, `formula` - формула Optimacros, по которой расчитывается значение (должна быть обернута в функцию `TEXT()`, если результирующее значение не текстового формата).
+
+Поле `mainCube` - наименование или [`longId`](./common.md#long-id) куба, в контексте которого будут работать формулы колонок. Если поле не задано, формулы расчитываются в контексте первого куба.
+
+Пример выгрузки пользовательских колонок для представления мультикуба:
+
+![Представление мультикуба](./pic/exportViewWithCustomColumns.png)
+
+В коде скрипта нужно определить колонки и выполнить экспорт.
+```ts
+const params = {
+	mainCube: 'Количество',
+	columns: [
+		{
+			name: 'Месяц',
+			formula: `TEXT(ITEM('Months'))`,
+		},
+		{
+			name: 'Количество',
+			formula: `TEXT('Количество')`,
+		},
+		{
+			name: 'Год',
+			formula: `"2021"`,
+		},
+	]
+};
+
+exporter.setCustomColumns(params).export();
+```
+В итоге в файл выгружаются три колонки:
+
+![Результат экпорта](./pic/exportCustomColumnResult.png)
 
 &nbsp;
 
