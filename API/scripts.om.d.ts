@@ -244,11 +244,20 @@ export interface CubeInfo extends EntityInfo {
 	getDimensions(): EntityInfo[];
 }
 
+export type CustomColumnExportParams = {
+    columns: {
+        name: string;
+        formula: string;
+    }[];
+	mainCube?: string | number;
+}
+
 export interface StorageExporter extends Exporter {
 	setLineDelimiter(lineDelimiter: string): this;
 	setFilterFormula(filterFormula: string): this;
 	setDateFormat(dateFormat: string): this;
 	setBooleanCubeIdentifier(booleanCubeIdentifier: number): this;
+	setCustomColumns(params: CustomColumnExportParams): this;
 }
 
 export interface SyncResult {
